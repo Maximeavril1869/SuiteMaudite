@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120D18">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SuiteMaudite">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>SuiteMaudite</title>
+<link rel="stylesheet" href="noyau.css?v=1">
+<style>
+/* Identité propre au jeu */
+:root{--fond:#120D18;--carte:#201829;--trait:#43354F;--encre:#F5F0FA;--doux:#AFA0BF;--accent:#B6F03C;--surAccent:#16200A;--voile:color-mix(in srgb,#B6F03C 14%,#201829);
+--face:#F1ECE0;--surFace:#1E1428;--dos:repeating-linear-gradient(0deg,#3A2A4C 0 5px,#4B3861 5px 10px);--titre:"Copperplate","Avenir Next",serif;--police:"Avenir Next",-apple-system,system-ui,sans-serif;--decor:none;--rayon:10px}
+.doux{color:var(--doux)}.pose{display:flex;flex-direction:column;align-items:center;gap:4px}.pose small{color:var(--doux);font-size:12px;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c.att{background:#D93F5C;color:#fff}.c.aide{background:#B6F03C;color:#16200A}.c.stop{background:#F2F2F2;color:#B31230}.main{--cw:58px;gap:6px}.sy{margin-bottom:16px;font-size:.62em}.sy.long{font-size:.42em}.c .p{bottom:6px;padding:0 2px}
+.opp.large{flex:1 1 100%}.suite{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:5px}.case{border:1px dashed var(--trait);background:transparent;border-radius:6px;min-height:30px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--doux);padding:0}
+.case.ok{background:var(--face);color:var(--surFace);border-style:solid}.case.jk{background:var(--accent);color:var(--surAccent);border-style:solid}.case.can{outline:3px solid #ff7d95;outline-offset:1px;min-height:44px}.maSuite .case{min-height:40px;font-size:17px}.btn.vise{min-height:44px;padding:6px;margin-top:6px;font-size:15px;max-width:none}
+@media(min-width:700px){.opp.large{flex-basis:46%}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="home">
+    <header class="tete"><div class="hero" id="hero"></div><h1>SuiteMaudite</h1><p class="sub">De 1 à 10, dans l'ordre. Les autres feront tout pour t'en empêcher.</p></header>
+    <div class="panel"><h3>Mode de jeu</h3><div class="modes" id="segMode"></div></div>
+    <div class="panel" id="panBots"><h3 id="botsTitle"></h3><div class="seg" id="segBots"></div></div>
+    <div class="panel" id="panLevel"><h3>Niveau des ordinateurs</h3><div class="seg" id="segLevel"></div></div>
+    <div id="options"></div>
+    <div class="panel"><h3><label for="n1">Ton prénom</label></h3><input class="txt" id="n1" maxlength="14" autocomplete="off" placeholder="Joueur 1"></div>
+    <div class="panel" id="onlinePanel" hidden>
+      <h3>Compte pour jouer en ligne</h3>
+      <div id="olLogin"><form id="formLogin">
+        <input class="txt" id="olEmail" type="email" autocomplete="username" autocapitalize="none" placeholder="E-mail du compte" aria-label="E-mail du compte">
+        <input class="txt" id="olPwd" type="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe">
+        <button class="btn sun" id="btnOlLogin" type="submit">Se connecter</button></form></div>
+      <div id="olIn" hidden>
+        <p class="olwho">Connecté : <b id="olWho"></b> <button class="linkbtn" id="btnOlLogout">Se déconnecter</button></p>
+        <h3>Rejoindre une partie</h3>
+        <div class="olrow"><input class="txt" id="olCode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Code" aria-label="Code de la partie"><button class="btn ghost" id="btnOlJoin">Rejoindre</button></div>
+        <button class="btn ghost" id="btnOlPlateau">Afficher en plateau (iPad)</button>
+        <p class="olhint">Plateau : l'écran montre la partie du code tapé, sans y jouer.</p>
+        <h3>Parties en cours</h3><div id="olList"></div>
+      </div>
+      <p class="olerr" id="olErr" role="alert" hidden></p>
+    </div>
+    <button class="btn sun" id="btnNew">Nouvelle partie</button>
+    <button class="btn ghost" id="btnResume" hidden>Reprendre la partie</button>
+    <button class="linkbtn" id="btnRules">Règles du jeu</button>
+    <p class="ver" id="ver"></p>
+  </section>
+
+  <section id="game" hidden>
+    <div class="topbar"><div class="round"><b id="titre"></b><small id="sous"></small></div>
+      <button class="iconbtn" id="btnScores" aria-label="Scores">☰</button><button class="iconbtn" id="btnMenu" aria-label="Menu">⋯</button></div>
+    <div id="chrono" hidden><div id="chronoBarre"></div><span id="chronoTxt"></span></div>
+    <div id="scene"><div id="opps"></div><div id="table"></div><div class="msg" id="msg" aria-live="polite"></div><div id="mine"></div></div>
+    <div id="actions"></div>
+  </section>
+</div>
+
+<div id="wait" hidden><div class="veilbox"><h2>Partie <span id="waitCode"></span></h2>
+  <p>Demande à l'autre joueur d'ouvrir SuiteMaudite, de choisir « En ligne », puis de taper ce code et « Rejoindre ».</p><p class="waitdots">En attente de l'autre joueur…</p>
+  <button class="btn ghost" id="btnWaitCancel">Annuler la partie</button><button class="linkbtn" id="btnWaitHome">Revenir à l'accueil (la partie reste ouverte)</button></div></div>
+<div id="offbar" role="status" hidden>Hors ligne : ton coup partira dès le retour du réseau</div>
+<div id="fin" hidden><div class="dlg" id="finCorps"></div></div>
+<dialog id="dlgRules"><div class="dlg"><h2>Règles</h2><div id="regles"></div><button class="btn sun" data-close>Compris</button></div></dialog>
+<dialog id="dlgScores"><div class="dlg"><h2>Scores</h2><div id="scoresBody"></div><button class="btn sun" data-close>Fermer</button></div></dialog>
+<dialog id="dlgMenu"><div class="dlg"><h2>Menu</h2><button class="btn ghost" id="btnMenuRules">Règles</button><button class="btn ghost" id="btnMasque" hidden></button><button class="btn ghost" id="btnQuit">Quitter vers l'accueil</button><button class="btn sun" data-close>Retour à la partie</button></div></dialog>
+<script>window.APP_VERSION = '1';</script>
+<script src="outils.js?v=1"></script>
+<script src="jeu.js?v=1"></script>
+<script src="vue.js?v=1"></script>
+<script src="en-ligne.js?v=1"></script>
+<script src="noyau.js?v=1"></script>
+</body>
+</html>
