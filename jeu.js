@@ -99,7 +99,7 @@
     var l = simple(G, p, true).slice(0, 5), pts = l.map(function () { return 0; }), base = JSON.stringify(G), pool = R.pio.slice(), i;
     if (l.length < 2 || l[0].v > 18) return l[0].a;
     R.main.forEach(function (h, q) { if (q !== p) pool = pool.concat(h); });
-    for (i = 0; i < 40; i++) {
+    for (i = 0; i < (G.n > 4 ? 10 : 40); i++) {
       var d = melange(pool.slice()), mains = R.main.map(function (h, q) { return q === p ? h : d.splice(0, h.length); });
       l.forEach(function (x, k) {
         var g = JSON.parse(base), n = 0, q; g.R.main = mains.map(function (h) { return h.slice(); }); g.R.pio = d.slice(); g.seats.forEach(function (z) { z.bot = 2; });
